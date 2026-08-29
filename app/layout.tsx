@@ -8,7 +8,7 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
     return (
         <html lang="en">
             <head />
-            <body>
+            <body suppressHydrationWarning>
                 <AuthProvider>
                     <div className="flex flex-col min-h-screen">
                         <NavBar />

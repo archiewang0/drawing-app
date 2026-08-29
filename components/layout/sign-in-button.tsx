@@ -22,15 +22,12 @@ const SignInButton: FC<SignInButtonProps> = ({}) => {
 
     if (status === 'unauthenticated' || !session)
         return (
-            <>
-                <Link href="/sign-in">
-                    <Button
-                        variant="outline"
-                        size="sm">
-                        Sign In
-                    </Button>
-                </Link>
-            </>
+            <Button
+                asChild
+                variant="outline"
+                size="sm">
+                <Link href="/sign-in">Sign In</Link>
+            </Button>
         );
 
     const user = session.user as ExtendedUser;
