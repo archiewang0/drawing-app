@@ -8,10 +8,7 @@ export async function finduser({userId}: {userId: string}) {
     await connectDB();
 
     try {
-        const user: IUser | null = await ModelUser.findOne(
-            {userId: userId},
-            {'canvas.drawElements.roughElement': 0}, // 排除 roughElement 欄位
-        ).lean();
+        const user: IUser | null = await ModelUser.findOne({userId: userId}).lean();
 
         if (!user) {
             return {error: 'User not found'};
@@ -27,6 +24,7 @@ export async function finduser({userId}: {userId: string}) {
                 name: i.name,
                 imageUrl: i.imageUrl,
                 createdAt: i.createdAt?.toISOString(),
+                hasElements: !!i.elements?.length,
             })),
             createdAt: user.createdAt?.toISOString(),
             updatedAt: user.updatedAt?.toISOString(),

@@ -3,7 +3,17 @@
 import connectDB from '@/lib/mongodb';
 import ModelUser from '@/models/user';
 
-export async function register({userId, name, email, canvasImages = []}: {userId: string; name: string; email: string; canvasImages: {name?: string; imageUrl: string}[]}) {
+export async function register({
+    userId,
+    name,
+    email,
+    canvasImages = [],
+}: {
+    userId: string;
+    name: string;
+    email: string;
+    canvasImages: {name?: string; imageUrl: string; elements?: SerializableDrawElement[]}[];
+}) {
     await connectDB();
 
     const userdata = new ModelUser({

@@ -11,9 +11,11 @@ interface SaveSnapshotBarProps {
     userName: string;
     canvasRef: RefObject<HTMLCanvasElement | null>;
     hasContent: boolean;
+    elements: DrawElement[];
+    canvasId?: string;
 }
 
-export const SaveSnapshotBar: FC<SaveSnapshotBarProps> = ({userId, userEmail, userName, canvasRef, hasContent}) => {
+export const SaveSnapshotBar: FC<SaveSnapshotBarProps> = ({userId, userEmail, userName, canvasRef, hasContent, elements, canvasId}) => {
     const [canvasTitle, setCanvasTitle] = useState('');
     const [btnfetch, setBtnfetch] = useState(false);
     const router = useRouter();
@@ -40,6 +42,8 @@ export const SaveSnapshotBar: FC<SaveSnapshotBarProps> = ({userId, userEmail, us
                         imgBase64url: canvasRef.current?.toDataURL().split('base64,')[1] as string,
                         email: userEmail,
                         name: userName,
+                        elements: elements.map(({roughElement, ...rest}) => rest),
+                        canvasId,
                     });
 
                     console.log('檢查 res: ', res);

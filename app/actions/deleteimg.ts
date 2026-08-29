@@ -3,6 +3,7 @@ import User from '@/models/user';
 import connectDB from '@/lib/mongodb';
 import {authOptions} from '@/lib/auth';
 import {getServerSession} from 'next-auth';
+import {deleteFromBlob} from './uploadImgBlob';
 
 export async function deleteimg({id, imgUrl, name}: {id: string; imgUrl: string; name?: string}) {
     await connectDB();
@@ -18,6 +19,8 @@ export async function deleteimg({id, imgUrl, name}: {id: string; imgUrl: string;
             {new: true},
         );
         if (!userUpdated) throw new Error('更新失敗');
+
+        await deleteFromBlob(imgUrl).catch((error) => console.error('清除 Blob 圖片失敗:', error));
 
         return {
             code: 200,

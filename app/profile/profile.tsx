@@ -22,6 +22,7 @@ function Profile() {
             name: string;
             imageUrl: string;
             createdAt: string;
+            hasElements: boolean;
         }[]
     >([]);
     const [fetchdata, setFetchData] = useState(true);
@@ -60,6 +61,7 @@ function Profile() {
                 name: image.name || '',
                 imageUrl: image.imageUrl,
                 createdAt: image.createdAt || '',
+                hasElements: image.hasElements,
             })) || [],
         );
     };

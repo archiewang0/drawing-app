@@ -7,7 +7,10 @@ interface DrawElement extends PositionXYXY{
     text: string
 }
 
-// 選到的DrawElement 
+// 可存進 DB 的 DrawElement, roughElement 是畫布重繪時才需要的衍生資料, 不需要存
+type SerializableDrawElement = Omit<DrawElement, 'roughElement'>
+
+// 選到的DrawElement
 interface SelectedDrawElement extends DrawElement {
     offsetX: number
     offsetY: number

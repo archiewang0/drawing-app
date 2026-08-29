@@ -2,7 +2,7 @@
 import {FC, useEffect, useRef, useState} from 'react';
 import {RoughCanvas} from 'roughjs/bin/canvas';
 import {ActionEnum, ToolModeEnum} from '../../../enums/draw';
-import {drawElement} from '../../../lib/draw';
+import {drawElement, hydrateElement} from '../../../lib/draw';
 import {useHistory} from '../../../hooks/useHistory';
 import {usePressedKeys} from '../../../hooks/usePressedKeys';
 import {usePanZoom} from '../../../hooks/usePanZoom';
@@ -14,11 +14,15 @@ import {TextArea} from './textarea';
 import {SaveSnapshotBar} from './save-snapshot-bar';
 import {useSession} from 'next-auth/react';
 import Loading from '@/components/ui/loading';
+import {useSearchParams} from 'next/navigation';
+import {getcanvas} from '@/app/actions/getcanvas';
 
 interface pageProps {}
 
 const DrawingComponent: FC<pageProps> = ({}) => {
     const {data: session, status} = useSession();
+    const searchParams = useSearchParams();
+    const canvasId = searchParams.get('canvasId') || undefined;
 
     const [elements, setElements, undo, redo] = useHistory<DrawElement[]>([]);
     const [action, setAction] = useState<ActionEnum>(ActionEnum.none);
@@ -86,6 +90,18 @@ const DrawingComponent: FC<pageProps> = ({}) => {
         setLoaded(window && true);
     }, []);
 
+    useEffect(() => {
+        if (!canvasId || !session?.user) return;
+        let cancelled = false;
+        getcanvas({canvasId}).then((res) => {
+            if (cancelled || !res || 'error' in res) return;
+            setElements(res.elements.map(hydrateElement), true);
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [canvasId, session?.user]);
+
     const {handleMouseDown, handleMouseMove, handleMouseUp, handleBlur} = useDrawingInteractions({
         canvasRef,
         elements,
@@ -113,6 +129,8 @@ const DrawingComponent: FC<pageProps> = ({}) => {
                     userName={session.user.name as string}
                     canvasRef={canvasRef}
                     hasContent={elements.length > 0}
+                    elements={elements}
+                    canvasId={canvasId}
                 />
             )}
 

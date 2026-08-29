@@ -1,5 +1,6 @@
 import {Button} from '@/components/ui/button';
-import {TrashIcon} from 'lucide-react';
+import {TrashIcon, PencilIcon} from 'lucide-react';
+import Link from 'next/link';
 import {ImageZoomDialog} from '@/components/page/profile/image-dialog';
 
 interface CanvasImage {
@@ -7,6 +8,7 @@ interface CanvasImage {
     name: string;
     imageUrl: string;
     createdAt: string;
+    hasElements?: boolean;
 }
 
 interface CanvasImageCardProps {
@@ -32,17 +34,35 @@ export function CanvasImageCard({image, images, index, onDeleteClick}: CanvasIma
                 <div className="flex justify-between items-center">
                     <span className=" font-light">{image.name || '未命名'}</span>
 
-                    <Button
-                        onClick={onDeleteClick}
-                        className=" rounded-full shadow-md"
-                        variant="default"
-                        size="sm">
-                        <TrashIcon
-                            width={25}
-                            height={25}
-                            className=" text-red-200"
-                        />
-                    </Button>
+                    <div className="flex items-center gap-1">
+                        {image.hasElements && (
+                            <Button
+                                asChild
+                                className=" rounded-full shadow-md"
+                                variant="default"
+                                size="sm">
+                                <Link href={`/?canvasId=${image._id}`}>
+                                    <PencilIcon
+                                        width={25}
+                                        height={25}
+                                        className=" text-white"
+                                    />
+                                </Link>
+                            </Button>
+                        )}
+
+                        <Button
+                            onClick={onDeleteClick}
+                            className=" rounded-full shadow-md"
+                            variant="default"
+                            size="sm">
+                            <TrashIcon
+                                width={25}
+                                height={25}
+                                className=" text-red-200"
+                            />
+                        </Button>
+                    </div>
                 </div>
 
                 <div className=" mt-2 text-xs text-black/30">

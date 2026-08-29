@@ -175,9 +175,13 @@ const drawElement = (canvas: RoughCanvas , ctx: CanvasRenderingContext2D , eleme
 
 const adjustmentRequired = (type:ToolModeEnum):boolean => [ToolModeEnum.line, ToolModeEnum.rectangle].includes(type);
 
-
+// 從 DB 存的資料還原成可畫圖的 DrawElement (重新產生 roughElement)
+const hydrateElement = (element: SerializableDrawElement): DrawElement => {
+    const base = createElement(element.id, element.x1, element.y1, element.x2, element.y2, element.type)
+    return { ...base, points: element.points, text: element.text }
+}
 
 
 export {
-    createElement, distance , nearPoint ,positionWithinElement ,cursorForPosition ,resizedCoordinates , drawElement , adjustmentRequired , getElementAtPosition , adjustElementCoordinates
+    createElement, distance , nearPoint ,positionWithinElement ,cursorForPosition ,resizedCoordinates , drawElement , adjustmentRequired , getElementAtPosition , adjustElementCoordinates , hydrateElement
 }
