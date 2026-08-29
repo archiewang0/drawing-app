@@ -2,25 +2,28 @@ import {Button} from '@/components/ui/button';
 import {TrashIcon} from 'lucide-react';
 import {ImageZoomDialog} from '@/components/page/profile/image-dialog';
 
+interface CanvasImage {
+    _id: string;
+    name: string;
+    imageUrl: string;
+    createdAt: string;
+}
+
 interface CanvasImageCardProps {
-    image: {
-        _id: string;
-        name: string;
-        imageUrl: string;
-        createdAt: string;
-    };
+    image: CanvasImage;
+    images: CanvasImage[];
+    index: number;
     onDeleteClick: () => void;
 }
 
-export function CanvasImageCard({image, onDeleteClick}: CanvasImageCardProps) {
+export function CanvasImageCard({image, images, index, onDeleteClick}: CanvasImageCardProps) {
     return (
         <div className=" inline-flex flex-wrap justify-center items-start overflow-hidden border w-1/6 h-52 border-gray-200 shadow-md rounded-md">
             <div className=" w-full h-1/2">
                 <ImageZoomDialog
                     className=" h-full"
-                    imageName={image.name}
-                    src={image.imageUrl}
-                    alt={image.name + '.img'}
+                    images={images}
+                    initialIndex={index}
                     width={600}
                     height={300}
                 />

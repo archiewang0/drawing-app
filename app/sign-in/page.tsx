@@ -1,5 +1,4 @@
-// import SignIn from "@/components/page/sign-in/sign-in-delete"
-// import SignIn2 from "@/components/page/sign-in/sign-in2"
+
 import { getProviders } from "next-auth/react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import SignInButton from "@/components/page/sign-in/sign-in-button";

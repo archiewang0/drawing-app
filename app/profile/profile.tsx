@@ -134,10 +134,12 @@ function Profile() {
                                     <>
                                         <AddCanvas />
 
-                                        {canvasImg.map((image) => (
+                                        {canvasImg.map((image, index) => (
                                             <CanvasImageCard
                                                 key={image._id}
                                                 image={image}
+                                                images={canvasImg}
+                                                index={index}
                                                 onDeleteClick={() => {
                                                     setDeleteImgTarget({
                                                         imgUrl: image.imageUrl,
