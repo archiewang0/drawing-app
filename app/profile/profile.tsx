@@ -2,7 +2,7 @@
 import {Avatar, AvatarFallback, AvatarImage} from '@/components/ui/avatar';
 import {Button} from '@/components/ui/button';
 import {Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle} from '@/components/ui/card';
-import {User, Settings, Trash, TrashIcon} from 'lucide-react';
+import {User} from 'lucide-react';
 import {useSession, signOut} from 'next-auth/react';
 import AddCanvas from './add-canvas';
 import Skeleton from 'react-loading-skeleton';
@@ -10,8 +10,9 @@ import Container from './container';
 import {finduser} from '../actions/finduser';
 import {useEffect, useState} from 'react';
 import ToastMessage from '@/components/ui/toast/toast';
-import {ImageZoomDialog} from '@/components/page/profile/image-dialog';
 import {DeleteImgDialog} from '@/components/page/profile/delete-dialog';
+import {CanvasImageCard} from '@/components/page/profile/canvas-image-card';
+import {ProfileSkeleton} from '@/components/page/profile/profile-skeleton';
 
 function Profile() {
     const {data: session, status} = useSession();
@@ -83,47 +84,7 @@ function Profile() {
     if (status === 'loading') {
         return (
             <Container>
-                <Card className="w-full bg-white">
-                    <CardHeader className="space-y-1">
-                        <div className="flex items-center justify-start mb-4">
-                            <Skeleton
-                                circle
-                                width={96}
-                                height={96}
-                            />
-
-                            <div className=" ml-10">
-                                <CardTitle className="text-2xl font-bold ">
-                                    <Skeleton width={100} />
-                                </CardTitle>
-                                <CardDescription>
-                                    <Skeleton width={200} />
-                                </CardDescription>
-                            </div>
-                        </div>
-                    </CardHeader>
-
-                    <CardContent className="grid gap-4">
-                        <div>
-                            <div className=" flex flex-wrap gap-4 mt-6">
-                                <Skeleton
-                                    count={3}
-                                    width={400}
-                                    height={40}
-                                />
-                            </div>
-                        </div>
-                    </CardContent>
-
-                    <CardFooter>
-                        <div className=" w-full flex justify-end">
-                            <Skeleton
-                                width={100}
-                                height={30}
-                            />
-                        </div>
-                    </CardFooter>
-                </Card>
+                <ProfileSkeleton />
             </Container>
         );
     }
@@ -174,49 +135,18 @@ function Profile() {
                                         <AddCanvas />
 
                                         {canvasImg.map((image) => (
-                                            <div
+                                            <CanvasImageCard
                                                 key={image._id}
-                                                className=" inline-flex flex-wrap justify-center items-start overflow-hidden border w-1/6 h-52 border-gray-200 shadow-md rounded-md">
-                                                <div className=" w-full h-1/2">
-                                                    <ImageZoomDialog
-                                                        className=" h-full"
-                                                        imageName={image.name}
-                                                        src={image.imageUrl}
-                                                        alt={image.name + '.img'}
-                                                        width={600}
-                                                        height={300}
-                                                    />
-                                                </div>
-                                                <div className=" w-full p-2 relative border-t border-gray-200">
-                                                    <div className="flex justify-between items-center">
-                                                        <span className=" font-light">{image.name || '未命名'}</span>
-
-                                                        <Button
-                                                            onClick={() => {
-                                                                setDeleteImgTarget({
-                                                                    imgUrl: image.imageUrl,
-                                                                    name: image.name,
-                                                                    id: image._id,
-                                                                });
-                                                                setOpenDeleteDialog(true);
-                                                            }}
-                                                            className=" rounded-full shadow-md"
-                                                            variant="default"
-                                                            size="sm">
-                                                            <TrashIcon
-                                                                width={25}
-                                                                height={25}
-                                                                className=" text-red-200"
-                                                            />
-                                                        </Button>
-                                                    </div>
-
-                                                    <div className=" mt-2 text-xs text-black/30">
-                                                        <p>建立時間:</p>
-                                                        <p> {new Date(image.createdAt).toLocaleString()}</p>
-                                                    </div>
-                                                </div>
-                                            </div>
+                                                image={image}
+                                                onDeleteClick={() => {
+                                                    setDeleteImgTarget({
+                                                        imgUrl: image.imageUrl,
+                                                        name: image.name,
+                                                        id: image._id,
+                                                    });
+                                                    setOpenDeleteDialog(true);
+                                                }}
+                                            />
                                         ))}
                                     </>
                                 )}
