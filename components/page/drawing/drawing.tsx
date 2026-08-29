@@ -34,11 +34,10 @@ const DrawingComponent: FC<pageProps> = ({}) => {
 
     const textAreaRef = useRef<HTMLTextAreaElement>(null);
 
-    const canvasTop = canvasRef.current ? canvasRef.current.getBoundingClientRect().top : null;
-    const canvasLeft = canvasRef.current ? canvasRef.current.getBoundingClientRect().left : null;
+    const [canvasBounds, setCanvasBounds] = useState<{top: number; left: number} | null>(null);
 
     const pressedKeys = usePressedKeys();
-    const {panOffset, setPanOffset, scale, scaleOffset, setScaleOffset, onZoom} = usePanZoom(canvasRef, pressedKeys);
+    const {panOffset, setPanOffset, scale, scaleOffset, setScaleOffset, onZoom} = usePanZoom(canvasRef, pressedKeys, loaded);
 
     const printConsole = () => {
         console.log();
@@ -71,7 +70,7 @@ const DrawingComponent: FC<pageProps> = ({}) => {
             drawElement(roughCanvas, ctx, el);
         });
         ctx.restore();
-    }, [canvasRef, loaded, elements, action, panOffset, scale, canvasContainerRef.current]);
+    }, [canvasRef, loaded, elements, action, panOffset, scale]);
 
     useUndoRedoShortcut(undo, redo);
 
@@ -87,8 +86,16 @@ const DrawingComponent: FC<pageProps> = ({}) => {
     }, [action, selectedElement]);
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- 只是把 canvas 元件延到 client mount 後才渲染以避免 SSR 不一致, 沒有 cascading render 的問題
         setLoaded(window && true);
     }, []);
+
+    useEffect(() => {
+        if (action === ActionEnum.writing && canvasRef.current) {
+            const rect = canvasRef.current.getBoundingClientRect();
+            setCanvasBounds({top: rect.top, left: rect.left});
+        }
+    }, [action]);
 
     useEffect(() => {
         if (!canvasId || !session?.user) return;
@@ -145,7 +152,7 @@ const DrawingComponent: FC<pageProps> = ({}) => {
                     scale={scale}
                 />
 
-                {action === ActionEnum.writing && selectedElement && canvasTop && canvasLeft && (
+                {action === ActionEnum.writing && selectedElement && canvasBounds && (
                     <TextArea
                         handleBlur={handleBlur}
                         textAreaRef={textAreaRef}
@@ -154,8 +161,8 @@ const DrawingComponent: FC<pageProps> = ({}) => {
                         scale={scale}
                         panOffset={panOffset}
                         selectedElement={selectedElement}
-                        canvasTop={canvasTop}
-                        canvasLeft={canvasLeft}
+                        canvasTop={canvasBounds.top}
+                        canvasLeft={canvasBounds.left}
                         scaleOffset={scaleOffset}
                     />
                 )}

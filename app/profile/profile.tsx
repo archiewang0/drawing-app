@@ -42,6 +42,7 @@ function Profile() {
     useEffect(() => {
         if (sessionStorage.getItem('addnewimg')) {
             sessionStorage.removeItem('addnewimg');
+            // eslint-disable-next-line react-hooks/set-state-in-effect -- 讀取 sessionStorage(外部系統)後才知道要不要顯示 toast, 且只在有旗標時觸發一次, 不是 cascading render
             settoastInfo({
                 title: '新增成功',
                 description: '可以查看你所繪畫的圖片',

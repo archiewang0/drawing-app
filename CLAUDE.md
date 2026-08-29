@@ -9,13 +9,15 @@ Always reply to the user in Traditional Chinese (繁體中文), regardless of wh
 ## Commands
 
 ```bash
-npm run dev      # start dev server (Next.js + Turbopack) on :3000
-npm run build    # production build
+npm run dev      # start dev server (Next.js 16, Turbopack by default) on :3000
+npm run build    # production build (Turbopack by default; no custom webpack config — a custom one makes `next build` fail under Turbopack unless passed --turbopack/--webpack explicitly)
 npm run start    # run production build
-npm run lint     # next lint (eslint-config-next / core-web-vitals)
+npm run lint     # eslint . (flat config: eslint.config.mjs) — `next lint` was removed in Next 16, `next build` no longer runs lint at all
 ```
 
 There is no test suite configured in this repo (no Jest/Vitest, no `*.test.*`/`*.spec.*` files). Don't assume one exists.
+
+Next.js 16 requires Node.js 20.9+ and TypeScript 5.1+ (this repo pins `typescript` at `5.9.3`, the latest 5.x — deliberately not jumped to the TS 6/7 line to keep this upgrade scoped). `next-auth` must stay on `^4.24.15`+ (earlier 4.x patches declare a peer range that caps at Next 15 and make `npm install` hard-fail against Next 16; `4.24.15` added Next 16 support without needing the v5/Auth.js migration). `eslint` is pinned at the latest 9.x (`9.39.5`), not 10, because `eslint-config-next@16.2.6`'s bundled `eslint-plugin-react`/`eslint-plugin-jsx-a11y`/`eslint-plugin-import` don't yet support ESLint 10's API (crashes with `contextOrFilename.getFilename is not a function`) — revisit this pin when those plugins catch up.
 
 Formatting is enforced by Prettier (`.prettierrc`): single quotes, semicolons, tabWidth 4, printWidth 200, no space inside brackets. Run through your editor's Prettier integration or `npx prettier --write <file>`.
 
@@ -27,7 +29,7 @@ Image hosting history: Firebase Storage (original) → Imgur → Vercel Blob (cu
 
 ## Architecture
 
-This is a Next.js 15 App Router app (with a legacy `pages/api/hello.ts` left over from `create-next-app` — unused, safe to ignore/remove) implementing a browser-based drawing canvas (like a minimal Excalidraw) with Google-authenticated users who can save canvas snapshots to a profile gallery.
+This is a Next.js 16 App Router app (with a legacy `pages/api/hello.ts` left over from `create-next-app` — unused, safe to ignore/remove) implementing a browser-based drawing canvas (like a minimal Excalidraw) with Google-authenticated users who can save canvas snapshots to a profile gallery.
 
 ### Drawing engine (components/page/drawing/, hooks/, lib/draw.ts, enums/draw.ts, types/draw.d.ts)
 
@@ -41,7 +43,7 @@ Canvas render loop: a single `useEffect` in `drawing.tsx` clears and redraws eve
 
 ### Server actions & data (app/actions/, lib/mongodb.ts, models/user.ts, lib/auth.ts)
 
-All backend calls are Next.js Server Actions (`'use server'`), not API routes (the one API route, `app/api/auth/[...nextauth]/route.ts`, is just NextAuth). Auth is NextAuth with a Google provider only (`lib/auth.ts`), JWT sessions, `session.user.id` set from the JWT `sub`. `middleware.ts` gates `/profile` (requires session) and `/sign-in` (redirects away if already signed in) — no other routes are protected.
+All backend calls are Next.js Server Actions (`'use server'`), not API routes (the one API route, `app/api/auth/[...nextauth]/route.ts`, is just NextAuth). Auth is NextAuth with a Google provider only (`lib/auth.ts`), JWT sessions, `session.user.id` set from the JWT `sub`. `proxy.ts` (renamed from `middleware.ts` in the Next 16 upgrade — the exported function is now `proxy`, not `middleware`; the `config.matcher` export is unchanged) gates `/profile` (requires session) and `/sign-in` (redirects away if already signed in) — no other routes are protected. `proxy.ts` always runs on the `nodejs` runtime in Next 16 (the `edge` runtime option is gone from this convention), which is what it already effectively needed for `next-auth/jwt`'s `getToken`.
 
 Data model: one Mongoose `User` document per authenticated user (`models/user.ts`), keyed by `userId` (the NextAuth id), embedding a `canvasImages` subdocument array (name, imageUrl, timestamps, and an optional `elements` array). `elements` (when present) is a serializable form of `DrawElement[]` — `id/type/x1/y1/x2/y2/text/points`, deliberately excluding `roughElement` (a `roughjs` `Drawable` derived purely from the other fields; `lib/draw.ts`'s `hydrateElement()` regenerates it via `createElement()` when reloading). Canvases saved before this field existed have no `elements` and are view/delete-only; `finduser.ts` exposes this per-image as a lightweight `hasElements` boolean rather than shipping the full array to the gallery list.
 

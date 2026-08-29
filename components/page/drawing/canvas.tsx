@@ -14,13 +14,15 @@ interface CanvasProps {
 }
 
 export const Canvas: FC<CanvasProps> = ({canvasRef, handleMouseDown, handleMouseMove, handleMouseUp, canvasContainerRef}) => {
-    const [loading, setLoading] = useState(false);
+    const [size, setSize] = useState<{width: number; height: number} | null>(null);
 
     useEffect(() => {
-        if (canvasContainerRef.current) setLoading(true);
-    }, [canvasContainerRef.current]);
+        if (!canvasContainerRef.current) return;
+        const {width, height} = canvasContainerRef.current.getBoundingClientRect();
+        setSize({width, height});
+    }, [canvasContainerRef]);
 
-    if (!canvasContainerRef || !canvasContainerRef.current || !loading)
+    if (!size)
         return (
             <div className=" flex justify-center h-full items-center">
                 <Skeleton
@@ -29,12 +31,11 @@ export const Canvas: FC<CanvasProps> = ({canvasRef, handleMouseDown, handleMouse
             </div>
         );
 
-    const {width, height} = canvasContainerRef.current.getBoundingClientRect();
     return (
         <>
             <canvas
-                width={width}
-                height={height}
+                width={size.width}
+                height={size.height}
                 className=" bg-white "
                 ref={canvasRef}
                 onMouseDown={handleMouseDown}
