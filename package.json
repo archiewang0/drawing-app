@@ -29,7 +29,7 @@
     "lucide-react": "^0.482.0",
     "mongodb": "^6.15.0",
     "mongoose": "^8.13.1",
-    "next": "15.2.2",
+    "next": "15.2.8",
     "next-auth": "^4.24.11",
     "npm": "^11.2.0",
     "perfect-freehand": "^1.2.2",
