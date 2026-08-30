@@ -13,10 +13,11 @@ interface SaveSnapshotBarProps {
     hasContent: boolean;
     elements: DrawElement[];
     canvasId?: string;
+    initialTitle?: string;
 }
 
-export const SaveSnapshotBar: FC<SaveSnapshotBarProps> = ({userId, userEmail, userName, canvasRef, hasContent, elements, canvasId}) => {
-    const [canvasTitle, setCanvasTitle] = useState('');
+export const SaveSnapshotBar: FC<SaveSnapshotBarProps> = ({userId, userEmail, userName, canvasRef, hasContent, elements, canvasId, initialTitle}) => {
+    const [canvasTitle, setCanvasTitle] = useState(initialTitle ?? '');
     const [btnfetch, setBtnfetch] = useState(false);
     const router = useRouter();
 
@@ -26,6 +27,7 @@ export const SaveSnapshotBar: FC<SaveSnapshotBarProps> = ({userId, userEmail, us
                 type="text"
                 className=" w-1/2 placeholder:text-gray-800 text-2xl font-bold focus:outline-none"
                 placeholder="未命名"
+                defaultValue={initialTitle}
                 onChange={(e) => {
                     setCanvasTitle(e.target.value);
                 }}

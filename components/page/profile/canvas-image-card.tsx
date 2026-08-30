@@ -45,7 +45,7 @@ export function CanvasImageCard({image, images, index, onDeleteClick}: CanvasIma
                                     <PencilIcon
                                         width={25}
                                         height={25}
-                                        className=" text-white"
+                                        className="text-black/40"
                                     />
                                 </Link>
                             </Button>

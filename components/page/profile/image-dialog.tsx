@@ -41,14 +41,12 @@ const StyledDialogOverlay = styled(Dialog.Overlay, {
 });
 
 const StyledDialogContent = styled(Dialog.Content, {
-    backgroundColor: 'red',
     borderRadius: 6,
-    border: '5px solid red',
     position: 'fixed',
     top: '50%',
     left: '50%',
     transform: 'translate(-50%, -50%)',
-    width: '90vw',
+    width: '75vw',
     maxWidth: '90vw',
     maxHeight: '90vh',
     padding: 0,
@@ -208,8 +206,8 @@ export function ImageZoomDialog({images, initialIndex, width, height, className}
             </Dialog.Trigger>
             <Dialog.Portal>
                 <StyledDialogOverlay />
-                <StyledDialogContent>
-                    <Dialog.Title>
+                <StyledDialogContent className=' !bg-black/80 border-black border-[10px] !rounded-2xl overflow-hidden'>
+                    <Dialog.Title className=' z-10 !absolute top-5 left-5 bg-gray-500/50 text-white px-5 py-2 rounded-lg'>
                         <p>{currentImage.name ? currentImage.name : '未命名'}</p>
                     </Dialog.Title>
                     <Dialog.Description></Dialog.Description>

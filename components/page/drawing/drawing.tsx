@@ -35,6 +35,7 @@ const DrawingComponent: FC<pageProps> = ({}) => {
     const textAreaRef = useRef<HTMLTextAreaElement>(null);
 
     const [canvasBounds, setCanvasBounds] = useState<{top: number; left: number} | null>(null);
+    const [canvasName, setCanvasName] = useState<string | null>(canvasId ? null : '');
 
     const pressedKeys = usePressedKeys();
     const {panOffset, setPanOffset, scale, scaleOffset, setScaleOffset, onZoom} = usePanZoom(canvasRef, pressedKeys, loaded);
@@ -103,6 +104,7 @@ const DrawingComponent: FC<pageProps> = ({}) => {
         getcanvas({canvasId}).then((res) => {
             if (cancelled || !res || 'error' in res) return;
             setElements(res.elements.map(hydrateElement), true);
+            setCanvasName(res.name || '');
         });
         return () => {
             cancelled = true;
@@ -129,7 +131,7 @@ const DrawingComponent: FC<pageProps> = ({}) => {
 
     return (
         <div>
-            {session?.user && (
+            {session?.user && canvasName !== null && (
                 <SaveSnapshotBar
                     userId={session.user.id}
                     userEmail={session.user.email as string}
@@ -138,6 +140,7 @@ const DrawingComponent: FC<pageProps> = ({}) => {
                     hasContent={elements.length > 0}
                     elements={elements}
                     canvasId={canvasId}
+                    initialTitle={canvasName}
                 />
             )}
 
